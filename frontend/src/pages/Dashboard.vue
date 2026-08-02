@@ -28,6 +28,9 @@
         </el-timeline>
       </div>
     </div>
+    <div class="panel workbench">
+      <SwapTodoCards />
+    </div>
   </AppLayout>
 </template>
 
@@ -36,6 +39,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Calendar, Plus, User } from '@element-plus/icons-vue';
 import AppLayout from '@/components/layout/AppLayout.vue';
 import FinanceChart from '@/components/common/FinanceChart.vue';
+import SwapTodoCards from '@/components/common/SwapTodoCards.vue';
 import { fetchDashboardSummary } from '@/api/dashboard';
 
 const summary = ref<any>({});
@@ -72,6 +76,10 @@ onMounted(async () => {
 }
 
 .dash-grid {
+  margin-top: 18px;
+}
+
+.workbench {
   margin-top: 18px;
 }
 </style>

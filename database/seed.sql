@@ -33,7 +33,12 @@ INSERT INTO permissions (role, module, action) VALUES
 INSERT INTO shifts (employee_id, date, shift_type, start_time, end_time, store_id, status) VALUES
 (2, CURDATE(), 'MORNING', '08:30:00', '13:30:00', 1, 'CHECKED_IN'),
 (3, CURDATE(), 'AFTERNOON', '13:30:00', '18:30:00', 1, 'CONFIRMED'),
-(4, CURDATE(), 'REST', '00:00:00', '00:00:00', 2, 'PENDING');
+(4, CURDATE(), 'REST', '00:00:00', '00:00:00', 2, 'PENDING'),
+-- 跨天夜班（22:00-06:00 = 8 小时）：验证跨零点工时计算
+(3, CURDATE(), 'NIGHT', '22:00:00', '06:00:00', 1, 'CONFIRMED'),
+-- 未来未开始班次：用于换班闭环演示（1 号店店员 许安(3) 与 店长 周然(2) 同店、时间不冲突）
+(3, DATE_ADD(CURDATE(), INTERVAL 3 DAY), 'MORNING', '08:30:00', '13:30:00', 1, 'PENDING'),
+(2, DATE_ADD(CURDATE(), INTERVAL 3 DAY), 'AFTERNOON', '14:00:00', '18:30:00', 1, 'PENDING');
 
 INSERT INTO transactions (type, category, amount, description, related_employee_id, store_id, date, receipt, reviewed) VALUES
 ('INCOME', 'SALES', 28600.00, '湖滨旗舰店日销售收入', NULL, 1, CURDATE(), '/receipts/sales-001.jpg', TRUE),
