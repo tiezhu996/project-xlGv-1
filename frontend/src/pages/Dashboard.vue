@@ -22,10 +22,15 @@
       <div class="panel"><FinanceChart type="pie" title="员工出勤率" :labels="['已打卡','未打卡']" :values="[attendance.checkedIn, Math.max(attendance.total - attendance.checkedIn, 0)]" /></div>
       <div class="panel"><FinanceChart type="bar" title="各门店营收 TOP" :labels="topStoreLabels" :values="topStoreValues" /></div>
       <div class="panel">
-        <h2>待办事项</h2>
-        <el-timeline>
-          <el-timeline-item v-for="todo in todos" :key="todo.title" :timestamp="`${todo.count} 项`">{{ todo.title }}</el-timeline-item>
-        </el-timeline>
+        <SwapTodoCard
+          :title="todoTitle"
+          :todos="todos"
+          @refresh="loadTodos"
+          @confirm="onTodoConfirm"
+          @reject="onTodoReject"
+          @approve="onTodoApprove"
+          @approve-reject="onTodoApproveReject"
+        />
       </div>
     </div>
   </AppLayout>
@@ -36,22 +41,60 @@ import { computed, onMounted, ref } from 'vue';
 import { Calendar, Plus, User } from '@element-plus/icons-vue';
 import AppLayout from '@/components/layout/AppLayout.vue';
 import FinanceChart from '@/components/common/FinanceChart.vue';
+import SwapTodoCard from '@/components/common/SwapTodoCard.vue';
 import { fetchDashboardSummary } from '@/api/dashboard';
+import { fetchSwapTodos } from '@/api/shift';
+import { useSwapActions } from '@/hooks/useSwapActions';
+import { usePermission } from '@/hooks/usePermission';
+import type { SwapTodoItem } from '@/types/shift-swap';
 
 const summary = ref<any>({});
+const todos = ref<SwapTodoItem[]>([]);
+const { isOwner, isManager } = usePermission();
+
+const todoTitle = computed(() => {
+  if (isOwner.value) return '待审批换班（全部门店）';
+  if (isManager.value) return '本店待审批换班';
+  return '待我确认的换班';
+});
+
 const metrics = computed(() => [
   { label: '员工总数', value: summary.value.metrics?.employeeCount ?? 0 },
   { label: '在职员工', value: summary.value.metrics?.activeEmployees ?? 0 },
   { label: '待审核财务', value: summary.value.metrics?.pendingTransactions ?? 0 }
 ]);
 const attendance = computed(() => summary.value.attendance ?? { checkedIn: 0, total: 1 });
-const todos = computed(() => summary.value.todos ?? []);
 const topStoreLabels = computed(() => (summary.value.topStores ?? []).map((item: any) => item.store?.name ?? `门店 ${item.storeId}`));
 const topStoreValues = computed(() => (summary.value.topStores ?? []).map((item: any) => Number(item.revenue)));
 
-onMounted(async () => {
+async function loadSummary() {
   const response = await fetchDashboardSummary() as { data: unknown };
   summary.value = response.data;
+}
+
+async function loadTodos() {
+  const response = await fetchSwapTodos() as { data: SwapTodoItem[] };
+  todos.value = response.data;
+}
+
+const { confirm, reject, approve, approveReject } = useSwapActions(loadTodos);
+
+function onTodoConfirm(item: SwapTodoItem) {
+  return confirm(item);
+}
+function onTodoReject(item: SwapTodoItem) {
+  return reject(item);
+}
+function onTodoApprove(item: SwapTodoItem) {
+  return approve(item);
+}
+function onTodoApproveReject(item: SwapTodoItem) {
+  return approveReject(item);
+}
+
+onMounted(() => {
+  void loadSummary();
+  void loadTodos();
 });
 </script>
 

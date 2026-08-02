@@ -24,6 +24,17 @@
         </article>
       </div>
     </div>
+    <div class="panel todo-panel">
+      <SwapTodoCard
+        :title="todoTitle"
+        :todos="todos"
+        @refresh="loadTodos"
+        @confirm="onTodoConfirm"
+        @reject="onTodoReject"
+        @approve="onTodoApprove"
+        @approve-reject="onTodoApproveReject"
+      />
+    </div>
     <div class="grid cols-2 lower">
       <div class="panel">
         <h2>换班申请</h2>
@@ -32,6 +43,7 @@
       <div class="panel">
         <h2>排班统计</h2>
         <el-statistic title="本月预估工时" :value="shifts.list.length * 5" suffix="小时" />
+        <router-link to="/schedule/work-hours" class="work-hours-link">查看工时与工资估算 →</router-link>
       </div>
     </div>
     <el-drawer v-model="formVisible" title="创建排班"><ScheduleForm @submit="save" /></el-drawer>
@@ -39,26 +51,49 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { MagicStick, Plus } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import AppLayout from '@/components/layout/AppLayout.vue';
 import EmployeeAvatar from '@/components/common/EmployeeAvatar.vue';
 import StoreSelector from '@/components/common/StoreSelector.vue';
+import SwapTodoCard from '@/components/common/SwapTodoCard.vue';
 import ScheduleForm from './ScheduleForm.vue';
 import ShiftSwapRequest from './ShiftSwapRequest.vue';
 import { ShiftTypeLabel } from '@/constants/enums';
-import { createShift, autoGenerateShifts } from '@/api/shift';
+import { createShift, autoGenerateShifts, fetchSwapTodos } from '@/api/shift';
 import { useShiftStore } from '@/stores/shiftStore';
+import { useSwapActions } from '@/hooks/useSwapActions';
+import { usePermission } from '@/hooks/usePermission';
+import type { SwapTodoItem } from '@/types/shift-swap';
 
 const shifts = useShiftStore();
 const filters = reactive<Record<string, unknown>>({});
 const formVisible = ref(false);
+const todos = ref<SwapTodoItem[]>([]);
 const weekDays = ['06-15', '06-16', '06-17', '06-18', '06-19', '06-20', '06-21'];
+
+const { isOwner, isManager } = usePermission();
+const todoTitle = computed(() => {
+  if (isOwner.value) return '待审批换班（全部门店）';
+  if (isManager.value) return '本店待审批换班';
+  return '待我确认的换班';
+});
 
 async function load() {
   await shifts.load(filters);
 }
+
+async function loadTodos() {
+  const response = await fetchSwapTodos() as { data: SwapTodoItem[] };
+  todos.value = response.data;
+}
+
+const { confirm, reject, approve, approveReject } = useSwapActions(loadTodos);
+function onTodoConfirm(item: SwapTodoItem) { return confirm(item); }
+function onTodoReject(item: SwapTodoItem) { return reject(item); }
+function onTodoApprove(item: SwapTodoItem) { return approve(item); }
+function onTodoApproveReject(item: SwapTodoItem) { return approveReject(item); }
 
 async function save(payload: Record<string, unknown>) {
   await createShift(payload);
@@ -72,7 +107,10 @@ async function autoPlan() {
   await load();
 }
 
-onMounted(load);
+onMounted(() => {
+  void load();
+  void loadTodos();
+});
 </script>
 
 <style scoped>
@@ -106,5 +144,20 @@ article {
 
 .lower {
   margin-top: 18px;
+}
+
+.todo-panel {
+  margin-top: 18px;
+}
+
+.work-hours-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: #8a6d3b;
+  text-decoration: none;
+}
+
+.work-hours-link:hover {
+  text-decoration: underline;
 }
 </style>

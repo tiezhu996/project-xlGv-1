@@ -96,3 +96,30 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_audit_operator FOREIGN KEY (operator_id) REFERENCES users(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS shift_swap_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  requester_shift_id INT NOT NULL,
+  target_shift_id INT NOT NULL,
+  requester_id INT NOT NULL,
+  target_employee_id INT NOT NULL,
+  store_id INT NOT NULL,
+  status ENUM('PENDING','PEER_CONFIRMED','APPROVED','REJECTED','WITHDRAWN') NOT NULL DEFAULT 'PENDING',
+  idempotency_key VARCHAR(80) NOT NULL,
+  peer_confirmed_at DATETIME NULL,
+  approved_at DATETIME NULL,
+  rejected_at DATETIME NULL,
+  withdrawn_at DATETIME NULL,
+  approver_id INT NULL,
+  reject_reason VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_swap_idempotency (idempotency_key),
+  UNIQUE KEY uniq_requester_shift_target_shift (requester_shift_id, target_shift_id),
+  CONSTRAINT fk_swap_requester_shift FOREIGN KEY (requester_shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_target_shift FOREIGN KEY (target_shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_requester FOREIGN KEY (requester_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_target_employee FOREIGN KEY (target_employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_store FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_approver FOREIGN KEY (approver_id) REFERENCES users(id) ON DELETE SET NULL
+);
