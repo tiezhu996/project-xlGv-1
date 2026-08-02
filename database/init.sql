@@ -96,3 +96,28 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_audit_operator FOREIGN KEY (operator_id) REFERENCES users(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS shift_swap_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  requester_employee_id INT NOT NULL,
+  requester_shift_id INT NOT NULL,
+  target_employee_id INT NOT NULL,
+  target_shift_id INT NOT NULL,
+  store_id INT NOT NULL,
+  status ENUM('PENDING','PEER_CONFIRMED','APPROVED','REJECTED','WITHDRAWN') NOT NULL DEFAULT 'PENDING',
+  reason VARCHAR(255) NULL,
+  peer_decision_at DATETIME NULL,
+  approver_user_id INT NULL,
+  approved_at DATETIME NULL,
+  decision_remark VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  -- 幂等辅助索引：加速“同一对班次是否已有进行中申请”的查询（应用层做幂等复核）
+  KEY idx_swap_active_pair (requester_shift_id, target_shift_id, status),
+  KEY idx_swap_store_status (store_id, status),
+  CONSTRAINT fk_swap_requester FOREIGN KEY (requester_employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_target FOREIGN KEY (target_employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_requester_shift FOREIGN KEY (requester_shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_target_shift FOREIGN KEY (target_shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_store FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE
+);

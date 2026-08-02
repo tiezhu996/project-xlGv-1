@@ -27,12 +27,15 @@
     <div class="grid cols-2 lower">
       <div class="panel">
         <h2>换班申请</h2>
-        <ShiftSwapRequest />
+        <ShiftSwapRequest ref="swapRef" />
       </div>
       <div class="panel">
-        <h2>排班统计</h2>
-        <el-statistic title="本月预估工时" :value="shifts.list.length * 5" suffix="小时" />
+        <SwapTodoCards @changed="onSwapChanged" />
       </div>
+    </div>
+    <div class="panel worktime-panel">
+      <h2>月度工时统计</h2>
+      <WorktimePanel ref="worktimeRef" />
     </div>
     <el-drawer v-model="formVisible" title="创建排班"><ScheduleForm @submit="save" /></el-drawer>
   </AppLayout>
@@ -47,6 +50,8 @@ import EmployeeAvatar from '@/components/common/EmployeeAvatar.vue';
 import StoreSelector from '@/components/common/StoreSelector.vue';
 import ScheduleForm from './ScheduleForm.vue';
 import ShiftSwapRequest from './ShiftSwapRequest.vue';
+import SwapTodoCards from '@/components/common/SwapTodoCards.vue';
+import WorktimePanel from '@/components/common/WorktimePanel.vue';
 import { ShiftTypeLabel } from '@/constants/enums';
 import { createShift, autoGenerateShifts } from '@/api/shift';
 import { useShiftStore } from '@/stores/shiftStore';
@@ -54,10 +59,17 @@ import { useShiftStore } from '@/stores/shiftStore';
 const shifts = useShiftStore();
 const filters = reactive<Record<string, unknown>>({});
 const formVisible = ref(false);
+const swapRef = ref<InstanceType<typeof ShiftSwapRequest> | null>(null);
+const worktimeRef = ref<InstanceType<typeof WorktimePanel> | null>(null);
 const weekDays = ['06-15', '06-16', '06-17', '06-18', '06-19', '06-20', '06-21'];
 
 async function load() {
   await shifts.load(filters);
+}
+
+async function onSwapChanged() {
+  // 待办卡片里完成确认/审批后，刷新换班记录时间线与工时统计（审批会改变归属）
+  await Promise.all([swapRef.value?.load?.(), worktimeRef.value?.load?.(), load()]);
 }
 
 async function save(payload: Record<string, unknown>) {
