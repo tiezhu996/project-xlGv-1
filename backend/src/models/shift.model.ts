@@ -1,6 +1,9 @@
 import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize';
 import { sequelize } from '../config/database.js';
 import { ShiftType, type ShiftTypeValue } from '../constants/enums.js';
+import type { Employee } from './employee.model.js';
+import type { Store } from './store.model.js';
+import type { ShiftSwapRequest } from './shift-swap-request.model.js';
 
 export class Shift extends Model<InferAttributes<Shift>, InferCreationAttributes<Shift>> {
   declare id: CreationOptional<number>;
@@ -11,6 +14,11 @@ export class Shift extends Model<InferAttributes<Shift>, InferCreationAttributes
   declare endTime: string;
   declare storeId: number;
   declare status: 'PENDING' | 'CONFIRMED' | 'CHECKED_IN';
+
+  declare employee?: Employee;
+  declare store?: Store;
+  declare requesterSwapRequests?: ShiftSwapRequest[];
+  declare targetSwapRequests?: ShiftSwapRequest[];
 }
 
 Shift.init(

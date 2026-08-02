@@ -22,10 +22,7 @@
       <div class="panel"><FinanceChart type="pie" title="员工出勤率" :labels="['已打卡','未打卡']" :values="[attendance.checkedIn, Math.max(attendance.total - attendance.checkedIn, 0)]" /></div>
       <div class="panel"><FinanceChart type="bar" title="各门店营收 TOP" :labels="topStoreLabels" :values="topStoreValues" /></div>
       <div class="panel">
-        <h2>待办事项</h2>
-        <el-timeline>
-          <el-timeline-item v-for="todo in todos" :key="todo.title" :timestamp="`${todo.count} 项`">{{ todo.title }}</el-timeline-item>
-        </el-timeline>
+        <SwapTodoCard @changed="onTodoChanged" />
       </div>
     </div>
   </AppLayout>
@@ -36,8 +33,11 @@ import { computed, onMounted, ref } from 'vue';
 import { Calendar, Plus, User } from '@element-plus/icons-vue';
 import AppLayout from '@/components/layout/AppLayout.vue';
 import FinanceChart from '@/components/common/FinanceChart.vue';
+import SwapTodoCard from '@/components/common/SwapTodoCard.vue';
 import { fetchDashboardSummary } from '@/api/dashboard';
+import { useShiftStore } from '@/stores/shiftStore';
 
+const shiftStore = useShiftStore();
 const summary = ref<any>({});
 const metrics = computed(() => [
   { label: '员工总数', value: summary.value.metrics?.employeeCount ?? 0 },
@@ -45,9 +45,12 @@ const metrics = computed(() => [
   { label: '待审核财务', value: summary.value.metrics?.pendingTransactions ?? 0 }
 ]);
 const attendance = computed(() => summary.value.attendance ?? { checkedIn: 0, total: 1 });
-const todos = computed(() => summary.value.todos ?? []);
 const topStoreLabels = computed(() => (summary.value.topStores ?? []).map((item: any) => item.store?.name ?? `门店 ${item.storeId}`));
 const topStoreValues = computed(() => (summary.value.topStores ?? []).map((item: any) => Number(item.revenue)));
+
+function onTodoChanged() {
+  shiftStore.load();
+}
 
 onMounted(async () => {
   const response = await fetchDashboardSummary() as { data: unknown };

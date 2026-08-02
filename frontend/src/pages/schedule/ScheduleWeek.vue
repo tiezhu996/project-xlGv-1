@@ -24,16 +24,23 @@
         </article>
       </div>
     </div>
+
     <div class="grid cols-2 lower">
       <div class="panel">
-        <h2>换班申请</h2>
-        <ShiftSwapRequest />
+        <h2>换班待办</h2>
+        <SwapTodoCard ref="todoCard" @changed="onTodoChanged" />
       </div>
       <div class="panel">
-        <h2>排班统计</h2>
-        <el-statistic title="本月预估工时" :value="shifts.list.length * 5" suffix="小时" />
+        <h2>换班申请</h2>
+        <ShiftSwapRequest ref="swapRequest" @refreshed="onTodoChanged" />
       </div>
     </div>
+
+    <div class="panel lower">
+      <h2>月度工时与工资预估</h2>
+      <WorkHoursReport ref="workHoursReport" />
+    </div>
+
     <el-drawer v-model="formVisible" title="创建排班"><ScheduleForm @submit="save" /></el-drawer>
   </AppLayout>
 </template>
@@ -47,6 +54,8 @@ import EmployeeAvatar from '@/components/common/EmployeeAvatar.vue';
 import StoreSelector from '@/components/common/StoreSelector.vue';
 import ScheduleForm from './ScheduleForm.vue';
 import ShiftSwapRequest from './ShiftSwapRequest.vue';
+import SwapTodoCard from '@/components/common/SwapTodoCard.vue';
+import WorkHoursReport from '@/components/common/WorkHoursReport.vue';
 import { ShiftTypeLabel } from '@/constants/enums';
 import { createShift, autoGenerateShifts } from '@/api/shift';
 import { useShiftStore } from '@/stores/shiftStore';
@@ -55,6 +64,9 @@ const shifts = useShiftStore();
 const filters = reactive<Record<string, unknown>>({});
 const formVisible = ref(false);
 const weekDays = ['06-15', '06-16', '06-17', '06-18', '06-19', '06-20', '06-21'];
+const todoCard = ref<InstanceType<typeof SwapTodoCard> | null>(null);
+const swapRequest = ref<InstanceType<typeof ShiftSwapRequest> | null>(null);
+const workHoursReport = ref<InstanceType<typeof WorkHoursReport> | null>(null);
 
 async function load() {
   await shifts.load(filters);
@@ -70,6 +82,13 @@ async function autoPlan() {
   await autoGenerateShifts({ storeId: Number(filters.storeId ?? 1), date: new Date().toISOString().slice(0, 10) });
   ElMessage.success('已生成排班方案');
   await load();
+}
+
+function onTodoChanged() {
+  load();
+  todoCard.value?.refresh();
+  swapRequest.value?.refresh();
+  workHoursReport.value?.refresh();
 }
 
 onMounted(load);
