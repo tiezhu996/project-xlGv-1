@@ -24,14 +24,18 @@
         </article>
       </div>
     </div>
+    <div class="panel todo-panel">
+      <h2>换班待办</h2>
+      <SwapTodoCard ref="todoRef" @changed="refreshAll" />
+    </div>
     <div class="grid cols-2 lower">
       <div class="panel">
         <h2>换班申请</h2>
-        <ShiftSwapRequest />
+        <ShiftSwapRequest ref="swapRef" @changed="refreshAll" />
       </div>
       <div class="panel">
-        <h2>排班统计</h2>
-        <el-statistic title="本月预估工时" :value="shifts.list.length * 5" suffix="小时" />
+        <h2>月度工时与工资预览</h2>
+        <WorkHoursPanel ref="hoursRef" />
       </div>
     </div>
     <el-drawer v-model="formVisible" title="创建排班"><ScheduleForm @submit="save" /></el-drawer>
@@ -45,8 +49,10 @@ import { ElMessage } from 'element-plus';
 import AppLayout from '@/components/layout/AppLayout.vue';
 import EmployeeAvatar from '@/components/common/EmployeeAvatar.vue';
 import StoreSelector from '@/components/common/StoreSelector.vue';
+import SwapTodoCard from '@/components/common/SwapTodoCard.vue';
 import ScheduleForm from './ScheduleForm.vue';
 import ShiftSwapRequest from './ShiftSwapRequest.vue';
+import WorkHoursPanel from './WorkHoursPanel.vue';
 import { ShiftTypeLabel } from '@/constants/enums';
 import { createShift, autoGenerateShifts } from '@/api/shift';
 import { useShiftStore } from '@/stores/shiftStore';
@@ -55,9 +61,17 @@ const shifts = useShiftStore();
 const filters = reactive<Record<string, unknown>>({});
 const formVisible = ref(false);
 const weekDays = ['06-15', '06-16', '06-17', '06-18', '06-19', '06-20', '06-21'];
+const todoRef = ref<InstanceType<typeof SwapTodoCard>>();
+const swapRef = ref<InstanceType<typeof ShiftSwapRequest>>();
+const hoursRef = ref<InstanceType<typeof WorkHoursPanel>>();
 
 async function load() {
   await shifts.load(filters);
+}
+
+async function refreshAll() {
+  await load();
+  await Promise.all([todoRef.value?.reload(), swapRef.value?.reload(), hoursRef.value?.reload()]);
 }
 
 async function save(payload: Record<string, unknown>) {
@@ -102,6 +116,10 @@ article {
   padding: 10px;
   border-radius: 8px;
   background: #f4f1ea;
+}
+
+.todo-panel {
+  margin-top: 18px;
 }
 
 .lower {

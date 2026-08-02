@@ -28,12 +28,19 @@ INSERT INTO permissions (role, module, action) VALUES
 ('OWNER','transactions','create'),('OWNER','transactions','read'),('OWNER','transactions','update'),('OWNER','transactions','delete'),
 ('MANAGER','transactions','create'),('MANAGER','transactions','read'),
 ('OWNER','stores','create'),('OWNER','stores','read'),('OWNER','stores','update'),('OWNER','stores','delete'),
-('MANAGER','stores','read'),('MANAGER','stores','update');
+('MANAGER','stores','read'),('MANAGER','stores','update'),
+('OWNER','shiftSwaps','read'),('OWNER','shiftSwaps','create'),('OWNER','shiftSwaps','confirm'),('OWNER','shiftSwaps','withdraw'),('OWNER','shiftSwaps','approve'),
+('MANAGER','shiftSwaps','read'),('MANAGER','shiftSwaps','create'),('MANAGER','shiftSwaps','confirm'),('MANAGER','shiftSwaps','withdraw'),('MANAGER','shiftSwaps','approve'),
+('EMPLOYEE','shiftSwaps','read'),('EMPLOYEE','shiftSwaps','create'),('EMPLOYEE','shiftSwaps','confirm'),('EMPLOYEE','shiftSwaps','withdraw');
 
 INSERT INTO shifts (employee_id, date, shift_type, start_time, end_time, store_id, status) VALUES
 (2, CURDATE(), 'MORNING', '08:30:00', '13:30:00', 1, 'CHECKED_IN'),
 (3, CURDATE(), 'AFTERNOON', '13:30:00', '18:30:00', 1, 'CONFIRMED'),
-(4, CURDATE(), 'REST', '00:00:00', '00:00:00', 2, 'PENDING');
+(4, CURDATE(), 'REST', '00:00:00', '00:00:00', 2, 'PENDING'),
+(2, DATE_ADD(CURDATE(), INTERVAL 3 DAY), 'MORNING', '08:30:00', '13:30:00', 1, 'PENDING'),
+(3, DATE_ADD(CURDATE(), INTERVAL 3 DAY), 'AFTERNOON', '13:30:00', '18:30:00', 1, 'PENDING'),
+(3, DATE_ADD(CURDATE(), INTERVAL 5 DAY), 'NIGHT', '18:00:00', '23:00:00', 1, 'PENDING'),
+(2, DATE_ADD(CURDATE(), INTERVAL 5 DAY), 'MORNING', '08:30:00', '13:30:00', 1, 'PENDING');
 
 INSERT INTO transactions (type, category, amount, description, related_employee_id, store_id, date, receipt, reviewed) VALUES
 ('INCOME', 'SALES', 28600.00, '湖滨旗舰店日销售收入', NULL, 1, CURDATE(), '/receipts/sales-001.jpg', TRUE),

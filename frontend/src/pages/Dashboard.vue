@@ -27,6 +27,10 @@
           <el-timeline-item v-for="todo in todos" :key="todo.title" :timestamp="`${todo.count} 项`">{{ todo.title }}</el-timeline-item>
         </el-timeline>
       </div>
+      <div class="panel">
+        <h2>换班待办</h2>
+        <SwapTodoCard />
+      </div>
     </div>
   </AppLayout>
 </template>
@@ -36,6 +40,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Calendar, Plus, User } from '@element-plus/icons-vue';
 import AppLayout from '@/components/layout/AppLayout.vue';
 import FinanceChart from '@/components/common/FinanceChart.vue';
+import SwapTodoCard from '@/components/common/SwapTodoCard.vue';
 import { fetchDashboardSummary } from '@/api/dashboard';
 
 const summary = ref<any>({});
