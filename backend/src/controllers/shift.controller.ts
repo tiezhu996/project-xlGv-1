@@ -33,3 +33,11 @@ export async function autoGenerate(req: Request, res: Response, next: NextFuncti
     next(error);
   }
 }
+
+export async function workHours(req: Request, res: Response, next: NextFunction) {
+  try {
+    success(res, await shiftService.getWorkHours(req.query, req.user));
+  } catch (error) {
+    next(error);
+  }
+}

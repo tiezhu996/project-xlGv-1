@@ -13,6 +13,13 @@ export const permissions = {
     update: [UserRole.OWNER, UserRole.MANAGER],
     delete: [UserRole.OWNER]
   },
+  shiftSwaps: {
+    read: [UserRole.OWNER, UserRole.MANAGER, UserRole.EMPLOYEE],
+    create: [UserRole.OWNER, UserRole.MANAGER, UserRole.EMPLOYEE],
+    confirm: [UserRole.OWNER, UserRole.MANAGER, UserRole.EMPLOYEE],
+    withdraw: [UserRole.OWNER, UserRole.MANAGER, UserRole.EMPLOYEE],
+    approve: [UserRole.OWNER, UserRole.MANAGER]
+  },
   transactions: {
     read: [UserRole.OWNER, UserRole.MANAGER],
     create: [UserRole.OWNER, UserRole.MANAGER],
