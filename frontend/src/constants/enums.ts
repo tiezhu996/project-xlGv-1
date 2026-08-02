@@ -58,4 +58,29 @@ export const UserRole = {
   EMPLOYEE: 'EMPLOYEE'
 } as const;
 
+export const ShiftSwapStatus = {
+  PENDING: 'PENDING',
+  PEER_CONFIRMED: 'PEER_CONFIRMED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'WITHDRAWN'
+} as const;
+
+export const ShiftSwapStatusLabel = {
+  [ShiftSwapStatus.PENDING]: '待对方确认',
+  [ShiftSwapStatus.PEER_CONFIRMED]: '待审批',
+  [ShiftSwapStatus.APPROVED]: '已通过',
+  [ShiftSwapStatus.REJECTED]: '已拒绝',
+  [ShiftSwapStatus.WITHDRAWN]: '已撤回'
+} as const;
+
+export const ShiftSwapStatusType = {
+  [ShiftSwapStatus.PENDING]: 'warning',
+  [ShiftSwapStatus.PEER_CONFIRMED]: 'primary',
+  [ShiftSwapStatus.APPROVED]: 'success',
+  [ShiftSwapStatus.REJECTED]: 'danger',
+  [ShiftSwapStatus.WITHDRAWN]: 'info'
+} as const;
+
 export type UserRoleValue = (typeof UserRole)[keyof typeof UserRole];
+export type ShiftSwapStatusValue = (typeof ShiftSwapStatus)[keyof typeof ShiftSwapStatus];

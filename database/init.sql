@@ -96,3 +96,37 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   timestamp DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_audit_operator FOREIGN KEY (operator_id) REFERENCES users(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS shift_swap_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  requester_id INT NOT NULL,
+  requester_shift_id INT NOT NULL,
+  target_employee_id INT NOT NULL,
+  target_shift_id INT NOT NULL,
+  status ENUM('PENDING','PEER_CONFIRMED','APPROVED','REJECTED','WITHDRAWN') NOT NULL DEFAULT 'PENDING',
+  reject_reason VARCHAR(255) NULL,
+  confirmed_by INT NULL,
+  confirmed_at DATETIME NULL,
+  confirm_note VARCHAR(255) NULL,
+  rejected_by INT NULL,
+  rejected_at DATETIME NULL,
+  withdrawn_by INT NULL,
+  withdrawn_at DATETIME NULL,
+  approved_by INT NULL,
+  approved_at DATETIME NULL,
+  approve_note VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_swap_requester FOREIGN KEY (requester_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_requester_shift FOREIGN KEY (requester_shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_target_emp FOREIGN KEY (target_employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_target_shift FOREIGN KEY (target_shift_id) REFERENCES shifts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_swap_confirmed_by FOREIGN KEY (confirmed_by) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_swap_rejected_by FOREIGN KEY (rejected_by) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_swap_withdrawn_by FOREIGN KEY (withdrawn_by) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_swap_approved_by FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_swap_requester (requester_id),
+  INDEX idx_swap_target (target_employee_id),
+  INDEX idx_swap_status (status),
+  INDEX idx_swap_shifts (requester_shift_id, target_shift_id)
+);
